@@ -82,7 +82,7 @@ def snapshot():
     stale=max(12,((settings['timeout']+settings['interval'])*len(FIELDS)*2)//1000)
     data={k:(v if age[k] is not None and age[k]<=stale else None) for k,v in values.items()}
     state,flags=status_text(data['status'])
-    return {'scan':scan,'profile':profile,'version':'0.5','values':data,'age':age,'state':state,'flags':flags,'stats':stats,'logs':logs,'seq':seq,'sample':sample,'polling':polling,'connected':last_ok is not None and elapsed(last_ok)<stale*1000,'command':command,'settings':settings,'key':key,'heap':gc.mem_free(),'uptime':max(0,elapsed(boot)//1000)}
+    return {'scan':scan,'profile':profile,'version':'0.5.1','values':data,'age':age,'state':state,'flags':flags,'stats':stats,'logs':logs,'seq':seq,'sample':sample,'polling':polling,'connected':last_ok is not None and elapsed(last_ok)<stale*1000,'command':command,'settings':settings,'key':key,'heap':gc.mem_free(),'uptime':max(0,elapsed(boot)//1000)}
 def reply(c,obj,code='200 OK'):
     b=json.dumps(obj).encode(); send(c,b,'application/json',code)
 def send(c,b,kind,code='200 OK'):
@@ -162,10 +162,7 @@ def handle(c,usb=False):
     if method=='GET' and route=='/api':
         data=snapshot()
         data['usb']=usb
-        if not usb: data['key']=''
         reply(c,data); return
-    if not usb:
-        reply(c,{'error':'Open Wi-Fi is read-only. Use USB.'},'403 Forbidden'); return
     if method!='POST' or ('x-nidec-key: '+key).encode() not in req.lower().split(b'\r\n'):
         reply(c,{'error':'Not found or invalid session'},'403 Forbidden'); return
     if scan['active']:
@@ -264,7 +261,7 @@ def local_usb():
         if len(serial_line)>320:serial_line=''
         serial_line+=ch
 s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); s.bind(('0.0.0.0',80)); s.listen(3); s.settimeout(0.05)
-print('NIDEC Studio V0.5',ap.ifconfig())
+print('NIDEC Studio V0.5.1',ap.ifconfig())
 while True:
     local_usb()
     try: c,_=s.accept()

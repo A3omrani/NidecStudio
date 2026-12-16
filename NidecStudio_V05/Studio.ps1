@@ -13,7 +13,7 @@ if($Mode -eq 'Menu'){
  Add-Type -AssemblyName System.Drawing
  [Windows.Forms.Application]::EnableVisualStyles()
  $form=New-Object Windows.Forms.Form
- $form.Text='NIDEC Studio V0.5 | ESP32'
+ $form.Text='NIDEC Studio V0.5.1 | ESP32'
  $form.StartPosition='CenterScreen'
  $form.ClientSize=New-Object Drawing.Size(475,265)
  $form.Font=New-Object Drawing.Font('Segoe UI',10)
@@ -36,7 +36,7 @@ if($Mode -eq 'Menu'){
  foreach($i in 0,1){
   $btn=New-Object Windows.Forms.Button
   $btn.SetBounds((22+218*$i),200,208,42)
-  $btn.Text=@('Open USB dashboard','Install V0.5')[ $i ]
+  $btn.Text=@('Open USB dashboard','Install V0.5.1')[ $i ]
   $btn.Tag=@('USB','Install')[ $i ]
   $btn.Add_Click({try{$script:Port=Get-StudioPort $combo.Text;$script:Mode=$this.Tag;$form.DialogResult='OK'}catch{[void][Windows.Forms.MessageBox]::Show($_.Exception.Message)}})
   $form.Controls.Add($btn)
@@ -45,7 +45,7 @@ if($Mode -eq 'Menu'){
 }
 if(!$Port){Write-Host ('Available: '+([IO.Ports.SerialPort]::GetPortNames() -join ', '));$Port=Read-Host 'ESP32 port number (e.g. 11 or COM11)'}
 $Port=Get-StudioPort $Port
-Write-Host "NIDEC Studio V0.5 | $Mode | $Port"
+Write-Host "NIDEC Studio V0.5.1 | $Mode | $Port"
 $ErrorActionPreference='Stop'
 function Invoke-RawESP([string]$src,[int]$limit=20) {
  $src=$src.Replace("`r",'')
@@ -104,7 +104,7 @@ foreach($name in 'protocol.py','logo.png','hauser.jpg','index.html','main.py'){
 if($todo -contains 'main.py'){Invoke-RawESP "gc.collect();compile(open('main.py.new').read(),'main.py','exec');gc.collect();print(gc.mem_free())"}
 foreach($name in $todo){Invoke-RawESP "os.rename('$name.new','$name')"}
 }finally{Reset-ESP}
- Write-Host "Check the startup line above for V0.5. Run NIDEC.cmd to open USB."
+ Write-Host "Check the startup line above for V0.5.1. Run NIDEC.cmd to open USB."
  return
 }
 
@@ -126,7 +126,7 @@ function Invoke-StudioRequest($path){
 try{
  $web.Start();$c.Open();Start-Sleep -Seconds 4
  $test=Invoke-StudioRequest '/api' | ConvertFrom-Json
- if(!$test.usb -or $test.version -ne '0.5'){throw 'Select a NIDEC Studio V0.5 board.'}
+ if(!$test.usb -or $test.version -notin '0.5','0.5.1'){throw 'Select a NIDEC Studio V0.5.1 board.'}
  Write-Host "USB ready: $base/ | Close this window to release $Port"
  if(!$NoBrowser){Start-Process "$base/"}
  while($c.IsOpen){
