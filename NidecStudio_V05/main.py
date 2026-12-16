@@ -205,6 +205,17 @@ def handle(c,usb=False):
             if q.get('confirm')!='1': raise ValueError('Explicit confirmation required')
             if not polling or settings['baud']!=600 or not snapshot()['connected'] or values['status'] is None or elapsed(stamps['status'])>15000: raise ValueError('Fresh inverter status and 600 baud required before starting')
             if rpm not in (1800,2400,3000,3600,4500) and q.get('custom')!='1': raise ValueError('Intermediate speed must be verified for this compressor')
+            # Obtain a fresh status read, not the cached reply to a speed command.
+            status,status_error=exchange(read_frame(0x83),0x83)
+            values['status']=status
+            stamps['status']=time.ticks_ms() if status is not None else None
+            if status is None:
+                raise ValueError('Start / Apply blocked: '+(status_error or 'No valid inverter status'))
+            state,flags=status_text(status)
+            if flags:
+                raise ValueError('Start / Apply blocked: '+(' / '.join(flags)))
+            if state not in ('Stopped','Running'):
+                raise ValueError('Start / Apply blocked: unknown inverter state')
         v,err=exchange(speed_frame(rpm),0x83)
         state,flags=status_text(v)
         if v is not None: values['status']=v; stamps['status']=time.ticks_ms()
