@@ -6,7 +6,7 @@ An ESP32-based standalone web controller and monitoring tool for the Embraco CF0
 
 ## Dashboard
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.webp)
 
 ## Features
 
@@ -19,15 +19,15 @@ An ESP32-based standalone web controller and monitoring tool for the Embraco CF0
 ## Screenshots
 
 ### Trends and CSV
-![Trends](screenshots/trends.png)
+![Trends](screenshots/trends.webp)
 
 ### Diagnostics
-![Diagnostics](screenshots/diagnostics.png)
+![Diagnostics](screenshots/diagnostics.webp)
 
 ### Settings
-![Settings](screenshots/settings.png)
+![Settings](screenshots/settings.webp)
 
-Screenshots are rendered from the actual application; example trend data are simulated.
+Screenshots are rendered from the actual application and resized for repository previews (480 px wide); example trend data are simulated.
 
 ## Hardware and setup
 
